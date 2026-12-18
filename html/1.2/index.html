@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What counts as a solution? | MAT 274 · Trench §1.2</title>
+<style>
+:root{--ink:#102f4d;--navy:#0c3159;--blue:#0046ad;--green:#116753;--line:#d6e0ea;--soft:#52677c;--orange:#bc4c13;--math:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fa;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:var(--navy);color:white}
+.wrap{max-width:1176px;width:92%;margin:auto}
+.bar,.row,footer,.tools,.steps,.actions{display:flex;align-items:center;gap:14px}
+.bar{height:60px;font-size:15px;letter-spacing:.02em}
+.bar strong{white-space:nowrap}
+.course{border-left:1px solid #7390ab;padding-left:15px;color:#e0edfc}
+.spacer{flex:1}
+button,input{font:inherit;color:inherit}
+button,label,[type=range],[type=radio]{cursor:pointer}
+button{border:0;padding:0;background:none;font-weight:600}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #c65b0c;outline-offset:4px}
+:focus:not(:focus-visible),[tabindex="-1"]:focus{outline:none}
+#status{font-size:14px;color:#e7f2ff;display:flex;gap:9px;align-items:center}
+#status:before{content:"";width:8px;height:8px;border-radius:100%;background:#ffbd7b}
+#status.ok:before{background:#74debb}
+#notice{background:#fff1d9;padding:10px 4%;color:#743000}
+#retrySave{text-decoration:underline;margin-left:6px}
+main{padding-top:clamp(20px,3.7vh,44px)}
+.tag,.kicker{font-weight:700;color:var(--blue);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.time{display:flex;align-items:center;gap:6px;color:var(--soft);font-size:14px}
+h1,h2,h3,p,figure,fieldset,legend{margin:0;padding:0;border:0}
+h1,h2{font-family:var(--math);line-height:1.13;font-weight:500;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(34px,4.2vw,54px);margin:6px 0 25px}
+h2{font-size:clamp(27px,2.6vw,34px);margin:9px 0 13px}
+.steps{gap:6px;margin-bottom:20px}
+.steps button{flex:1;text-align:left;font-size:15px;border-bottom:3px solid var(--line);padding:0 0 12px 2px;color:var(--soft);display:flex;align-items:center;gap:10px;line-height:1.25}
+.num{display:grid;place-items:center;border:1px solid #a8b8c9;border-radius:50%;width:26px;height:26px;font-size:13px;flex-shrink:0}
+.steps .done{border-color:#71aa97;color:var(--green)}
+.done .num{border-color:#c8e3db;background:#e1f2ec}
+.steps [aria-current]{border-color:var(--blue);color:var(--blue)}
+[aria-current] .num{background:var(--blue);color:white;border-color:var(--blue)}
+.steps button:enabled:hover span:last-child{text-decoration:underline}
+.lab{display:grid;grid-template-columns:54% 46%;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 20px #0c315908}
+figure{padding:clamp(16px,2.4vw,32px);border-right:1px solid var(--line);background:#fbfdff;border-radius:18px 0 0 18px;min-width:0}
+.tools{justify-content:space-between;min-height:38px;gap:6px;flex-wrap:wrap}
+.tools b{font-weight:600}
+.reset,.link{font-size:14px;color:var(--blue);display:inline-flex;align-items:center;gap:5px;min-height:36px}
+.reset:hover,.link:hover{text-decoration:underline}
+#plot svg{display:block;width:100%;margin:8px 0;overflow:visible}
+#plot text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:15px;fill:#425d75;font-variant-numeric:tabular-nums}
+#plot .label{font-weight:600;fill:var(--ink)}
+#plot .axis{stroke:#7590a7;stroke-width:1.3}
+#plot .grid{stroke:#cbdae6;stroke-dasharray:3 4}
+#plot .guide{stroke:#607b91;stroke-width:1.5;stroke-dasharray:5 4}
+#plot .curve{fill:none;stroke:var(--blue);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+#plot .alt{stroke:var(--green);stroke-dasharray:8 7}
+#plot .ghost{stroke:#9bb0c4;stroke-width:1.4}
+#plot .point{stroke:white;stroke-width:2;fill:var(--orange)}
+#plot .target{stroke:var(--orange);stroke-width:2.5;fill:white}
+#controls{display:grid;gap:14px}
+.slide{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:15px;font-size:15px}
+output,.read{font-variant-numeric:tabular-nums}
+output{min-width:72px;text-align:right;font-weight:600;color:var(--blue)}
+input[type=range]{margin:0;min-width:0;width:100%;accent-color:var(--blue);height:32px}
+.play{color:var(--blue);background:#e4efff;padding:8px 12px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;min-width:90px;font-size:14px}
+.play:hover{background:#d4e5ff}
+.read{display:flex;justify-content:space-around;gap:6px;text-align:center;border-top:1px solid var(--line);padding-top:13px}
+.read b{display:block;font-size:19px}
+.read span{color:var(--soft);font-size:14px}
+.switch{display:flex;gap:3px;border-radius:10px;background:#eaf0f6;padding:4px}
+.switch button{flex:1;min-height:40px;font-size:15px;padding:4px;color:var(--soft)}
+.switch [aria-pressed=true]{background:white;border-radius:7px;color:var(--blue);box-shadow:0 1px 5px #17355b24}
+figcaption{font-size:14px;color:var(--soft);margin-top:13px}
+#work{padding:clamp(22px,2.8vw,39px);min-width:0;scroll-margin:15px}
+#intro p+p,.recap p+p{margin-top:12px}
+.m,.eq{font-family:var(--math);font-size:1.16em;line-height:1.28}
+.eq{font-size:1.32em;display:block;text-align:center;margin:15px 0;color:var(--navy)}
+form{margin-top:18px}legend{font-weight:650;margin-bottom:12px}
+legend .m{font-weight:normal}
+fieldset{min-width:0;width:100%}
+.option{border:1px solid #c7d4e1;border-radius:9px;padding:10px 13px;display:flex;align-items:center;gap:12px;margin:0 0 8px;min-height:47px;line-height:1.35}
+.option:hover{border-color:var(--blue)}
+.option:has(:checked){background:#edf5ff;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.option input{width:18px;height:18px;flex-shrink:0;accent-color:var(--blue);margin:0}
+.entry{display:flex;align-items:center;gap:12px}
+.entry input{border:1px solid #92a8bd;border-radius:8px;min-width:0;width:148px;padding:11px 14px}
+.hint{font-size:14px;color:var(--soft);margin-top:10px}
+.actions{margin-top:19px;gap:18px;flex-wrap:wrap}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--blue);color:white;border-radius:9px;padding:12px 19px;min-height:46px;font-size:15px}
+.primary:hover{background:#003785}
+.feedback{background:#edf7f3;border-left:3px solid var(--green);padding:14px 16px;margin-top:18px;border-radius:0 8px 8px 0}
+.feedback strong{display:block;color:var(--green);margin-bottom:6px}
+.feedback.revise{background:#fff5e7;border-color:var(--orange)}
+.revise strong,#error{color:#963608}
+#error:not(:empty){margin-top:12px}
+#given{margin-top:16px;color:var(--soft);overflow-wrap:anywhere}
+footer{justify-content:space-between;align-items:baseline;padding:13px 2px 24px;color:var(--soft);font-size:14px}
+footer span{text-align:right}
+.recap{max-width:720px;padding:clamp(20px,4vw,46px);background:white;margin:0 auto;border-radius:18px;border:1px solid var(--line)}
+.recap h2{margin-bottom:20px}
+[hidden]{display:none!important}
+@media(max-width:875px){
+.lab{grid-template-columns:50% 50%}.wrap{width:95%}.steps button{font-size:14px;gap:6px}
+.slide{gap:8px}output{min-width:58px}.play{min-width:74px;padding:8px}
+}
+@media(max-width:740px){
+.wrap{width:92%}.bar{height:54px;gap:9px}.course{display:none}h1{margin:6px 0 19px}
+.steps{align-items:stretch;gap:5px;margin-bottom:14px}.steps button{flex-direction:column;font-size:12px;padding:0 0 8px;text-align:center}
+.lab{display:flex;flex-direction:column}.lab figure{border:0;border-bottom:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px}
+#plot{max-width:480px;margin:auto}#plot text{font-size:18px}
+#work{display:contents}#count{order:-3;padding:19px 19px 0}
+#heading{order:-2;padding:0 19px}#intro{order:-1;padding:0 19px 18px}
+.lab figure{border-top:1px solid var(--line);border-radius:0}
+form,#answer{padding:0 19px 19px}.read b{font-size:17px}.read span{font-size:13px}
+.tag{font-size:11px;letter-spacing:.09em}.time{font-size:13px}.tools{font-size:15px}
+footer{font-size:13px}footer span{max-width:75%}
+}
+@media(max-width:390px){.slide{font-size:14px;gap:6px} .tag{max-width:165px}.switch button{font-size:14px}.bar{font-size:14px}#status{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="bar wrap">
+<svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true"><path d="M1 25C16 25 12 7 32 7M1 17C16 17 12 1 32 1M1 31C16 31 12 14 32 14" stroke="#94d6ff" stroke-width="2" fill="none"/><circle cx="16" cy="14" r="4" fill="#b4eb90" stroke="#0c3159" stroke-width="1.5"/></svg>
+<strong>MAT 274</strong><span class="course">Differential Equations</span>
+<div class="spacer"></div><span id="status" role="status">Preview · No grade</span>
+</div></header>
+<div id="notice" role="alert" hidden><span id="message"></span> <button id="retrySave">Retry save</button></div>
+<main class="wrap">
+<div class="row"><span class="tag">Trench §1.2 &nbsp; / &nbsp; Basic concepts</span><span class="spacer"></span>
+<span class="time"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8.4"/><path d="M10 5v5l3.5 2"/></svg>About 20 min</span></div>
+<h1>What counts as a solution?</h1>
+<nav class="steps" aria-label="Activity sections"></nav>
+<div class="lab">
+<figure aria-label="Interactive graph">
+<div class="tools"><b id="caption"></b><button class="reset" id="reset"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8a7 7 0 1 1 1 7M3 2v6h6"/></svg>Reset graph</button></div>
+<div id="plot"></div><div id="controls"></div><figcaption id="description"></figcaption>
+</figure>
+<section id="work" aria-labelledby="heading">
+<div class="kicker" id="count"></div>
+<h2 tabindex="-1" id="heading"></h2>
+<div id="intro"></div>
+<form novalidate><fieldset><legend id="question"></legend><div id="choices"></div></fieldset>
+<div role="alert" id="error"></div>
+<div class="actions"><button class="primary">Check answer</button></div></form>
+<div id="answer" hidden><div id="given"></div><div id="feedback" tabindex="-1"></div>
+<div class="actions"><button id="next" class="primary"></button><button class="link" id="retry">Try again</button></div></div>
+</section>
+</div>
+<section class="recap" hidden></section>
+<footer><button id="back" class="link">← Back</button><span id="credit"></span></footer>
+</main>
+<noscript>This activity needs JavaScript. Open it in a browser with JavaScript enabled.</noscript>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const math = text => '<span class="m">'+text+'</span>';
+const eq = text => '<span class="eq">'+text+'</span>';
+const family = 'y = x³/3 + c';
+const trial = 'y = x²/3 + 2/x';
+const sections = ['Free fall','Test a solution','Initial values','Validity'];
+const tasks = [
+{
+ part:0, title:'Two throws from a bridge',
+ intro:'You toss a ball straight up from 20 m above a lake. Play the toss, then lower the launch speed from 15 to 5 m/s and play it again. Assume gravity is constant and ignore air resistance.',
+ ask:'Which quantity stays the same throughout both flights?',
+ options:['The height of the ball','The velocity of the ball','The acceleration of the ball'], key:2,
+ why:'Gravity changes the velocity by about −10 m/s every second. Even at the top, where the velocity is zero for an instant, the acceleration is still −10 m/s².'
+},
+{
+ part:0, title:'From height to acceleration',
+ intro:'Write the height as '+math('y(t)')+'. Its derivative '+math('y′(t)')+' is velocity. Differentiate again to get acceleration. Our model rounds gravity to 10 m/s².'+eq('y″ = −10')+'This is an ordinary differential equation (ODE). It involves derivatives of an unknown function of one variable.',
+ ask:'What is the order of this equation?',
+ options:['First order, since time is the only input','Second order, since y″ is the highest derivative','Tenth order, since the acceleration is −10'], key:1,
+ why:'Order counts how many times we differentiate to reach the highest derivative in the equation. Here we differentiate height twice. The number −10 tells us the acceleration.'
+},
+{
+ part:0, title:'Back at bridge height',
+ intro:'Integrating once gives '+math('y′ = −10t + v')+'. Integrating again and using '+math('y(0) = 20')+' gives'+eq('y = −5t² + vt + 20')+'Here '+math('v = y′(0)')+' is the launch speed. Set the time to 2 s and adjust the speed, or substitute 2 for '+math('t')+' on paper.',
+ ask:'What launch speed brings the ball back to 20 m at exactly 2 seconds?',
+ number:10, label:'v', unit:'m/s',
+ why:'At 2 seconds, 20 = −5(2)² + 2v + 20. Subtract 20 from both sides to get 0 = −20 + 2v, so v = 10 m/s. Every height function here satisfies the same ODE. The starting height and velocity pick one solution.'
+},
+{
+ part:1, title:'Try a proposed solution',
+ intro:'A classmate suggests '+math('y = x²')+' as a solution of'+eq('xy′ + x² = 3x')+'We can check the suggestion directly. Differentiate the proposed function, then substitute into the left side. The graph compares the two sides of the equation.',
+ ask:'What does the left side simplify to?',
+ options:['2x + x²','3x²','x³ + x²'].map(math), key:1,
+ why:'Since y′ = 2x, we get xy′ + x² = x(2x) + x² = 3x². Remember the factor of x multiplying the derivative. Now we can compare 3x² with 3x.'
+},
+{
+ part:1, title:'Two points agree',
+ intro:'At '+math('x = 0')+' both sides are 0. At '+math('x = 1')+' both are 3. Suppose we checked just those two values. Before moving the slider, calculate what happens halfway between them.',
+ ask:'At x = 1/2, what is the left side, 3x²?',
+ number:0.75, label:'3x²', unit:'',
+ why:'Squaring 1/2 gives 1/4. The left side is 3/4, while the right side is 3/2. This one mismatch rules out every interval that contains 1/2. Could some other interval work?'
+},
+{
+ part:1, title:'Where do the sides agree?',
+ intro:'Solve the equality for all possible matches.'+eq('3x² = 3x')+eq('3x(x − 1) = 0')+'A solution has to be differentiable as many times as the equation requires and satisfy the equation at every point of an open interval.',
+ ask:'Does y = x² solve this equation on any open interval?',
+ options:['Yes, on (0, 1) because the endpoints agree.','Yes, on a small interval around 1.','No. The only matches are x = 0 and x = 1.'], key:2,
+ why:'The factored equation gives exactly two values. Every open interval contains other values too. Two crossings tell us where the sides happen to agree.'
+},
+{
+ part:1, title:'Make the graphs coincide',
+ intro:'Switch the proposed function to '+math('y = 3x − x²/2')+'. Move the slider. The two graphs now appear to lie on top of each other. We still need to account for every x.',
+ ask:'Which calculation proves the new function works?',
+ options:['The two sides agree at 0, 1/2 and 1.','x(3 − x) + x² = 3x for every real x.','The graph of y passes through (0, 0).'], key:1,
+ why:'The derivative is 3 − x. Substitution gives 3x − x² + x² = 3x. The cancellation works for every real x. A single mismatch can disprove a claim, while an identity proves it throughout the interval.'
+},
+{
+ part:2, title:'A family of solutions',
+ intro:'Take an equation you can solve by integration.'+eq('y′ = x²')+'The graph of each solution is called a <strong>solution curve</strong>. Each antiderivative has the form '+math(family)+'. Predict what changing '+math('c')+' will do, then move the slider and compare the lines tangent to the curves at '+math('x = 1')+'.',
+ ask:'What stays fixed when you change c?',
+ options:['The height y(1)','The slope y′(1)','The vertical intercept y(0)'], key:1,
+ why:'The derivative of a constant is zero. Every curve has y′(1) = 1² = 1. Adding c moves the curve vertically, so both y(0) and y(1) change.'
+},
+{
+ part:2, title:'Which curve goes through (1, 3)?',
+ intro:'An initial value problem (IVP) adds starting information to a differential equation.'+eq('y′ = x²,   y(1) = 3')+'Substitute the point into '+math(family)+'. Work out the constant, then line up the point on your curve with the target.',
+ ask:'What value of c satisfies the initial condition?',
+ number:8/3, label:'c', unit:'',
+ why:'Substitution gives 3 = 1/3 + c, so c = 3 − 1/3 = 8/3. Our solution is y = (x³ + 8)/3. It has derivative x² and passes through (1, 3).'
+},
+{
+ part:2, title:'A second curve hits the target',
+ intro:'Compare '+math('y = x² + 2')+' with the solution you just found. Both pass through (1, 3). Look at their tangent lines there. The equation '+math('y′ = x²')+' requires a slope of 1 at that point.',
+ ask:'Does the parabola y = x² + 2 solve the IVP?',
+ options:['Yes. It passes through the required point.','No. It solves the ODE but misses the point.','No. Its slope at x = 1 is 2.'], key:2,
+ why:'For the parabola, y(1) = 3 but y′(1) = 2. To solve an IVP a function must satisfy both the differential equation on an interval and the initial condition.'
+},
+{
+ part:3, title:'One formula, two branches',
+ intro:'Try a new problem on paper. Check the proposed solution'+eq(trial)+ 'against the equation '+math('xy′ + y = x²')+'. Write the last term as '+math('2x⁻¹')+' before differentiating.',
+ ask:'Which derivative should you substitute?',
+ options:['2x/3 − 2/x²','2x/3 + 2/x²','2x/3 − 2/x'].map(math), key:0,
+ why:'The power rule gives (2x⁻¹)′ = −2x⁻². Multiply the derivative by x to get xy′ = 2x²/3 − 2/x. Now add y. The terms −2/x and 2/x cancel, leaving x² wherever x ≠ 0.'
+},
+{
+ part:3, title:'How far can we go?',
+ intro:'For '+math(trial)+', we found '+math('xy′ + y = x²')+' wherever '+math('x ≠ 0')+'. Start at '+math('y(1) = 7/3')+'. The interval of validity is the largest open interval containing the starting x-value where the function is defined and satisfies the equation.',
+ ask:'Which interval works for this initial value?',
+ options:['(−∞, 0)','(0, ∞)','(−∞, ∞)','(0, 1)'].map(math), key:1,
+ why:'The term 2/x is undefined at 0. Starting at 1, we can move arbitrarily far right and as close to 0 as we like from the right. This gives (0, ∞).'
+},
+{
+ part:3, title:'Move the starting point',
+ intro:'Keep the same function and equation. Now start at '+math('y(−1) = −5/3')+'. Predict the interval first, then switch the starting point on the graph. Check the value by substituting −1 into '+math(trial)+'.',
+ ask:'What is the interval of validity now?',
+ options:['(−∞, 0)','(0, ∞)','All real numbers except 0','(−∞, −1)'].map(math), key:0,
+ why:'At −1 we get 1/3 − 2 = −5/3. The largest open interval containing −1 stops at 0. The union of the two branches is the domain of the formula, but it is two separate intervals.'
+}
+];
+// Each figure uses the same coordinates for the curves, probes and labels.
+const fmt = x => String(+x.toFixed(3)).replace('-','−');
+const thirds = n => n%3===0 ? fmt(n/3) : fmt(n)+'/3';
+function graph(xlo,xhi,ylo,yhi,xt,yt,xlabel,ylabel,background=''){
+ const X=x=>52+460*(x-xlo)/(xhi-xlo), Y=y=>267-224*(y-ylo)/(yhi-ylo);
+ const line=(a,b,c,d,cl='guide')=>`<line x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}" class="${cl}"/>`;
+ const dot=(x,y,cl='point',r=6)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" class="${cl}"/>`;
+ const path=(f,a=xlo,b=xhi,cl='')=>{
+  let d='';
+  for(let i=0;i<=300;i++){
+   const x=a+(b-a)*i/300;
+   d+=(i?'L':'M')+X(x).toFixed(2)+' '+Y(f(x)).toFixed(2);
+  }
+  return '<path clip-path="url(#bounds)" class="curve '+cl+'" d="'+d+'"/>';
+ };
+ const text=(x,y,s,anchor='middle',cl='')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cl}">${s}</text>`;
+ const axes=xt.map(x=>line(x,ylo,x,yhi,'grid')+text(X(x),291,fmt(x))).join('')+
+ yt.map(y=>line(xlo,y,xhi,y,'grid')+text(42,Y(y)+5,fmt(y),'end')).join('')+
+ line(0,ylo,0,yhi,'axis')+line(xlo,0,xhi,0,'axis')+text(52,25,ylabel,'start','label')+text(512,320,xlabel,'end','label');
+ function show(content,alt){
+  $('#plot').innerHTML=`<svg viewBox="0 0 544 332" role="img" aria-label="${alt}"><defs><clipPath id="bounds"><rect x="51" y="40" width="462" height="230"/></clipPath></defs>${background}${axes}${content}</svg>`;
+ }
+ return {X,Y,line,dot,path,text,show};
+}
+const shore=`<defs>
+<linearGradient id="sky" x2="0%" y2="100%"><stop stop-color="#e7f3ff"/><stop offset="1" stop-color="#f9fcff"/></linearGradient>
+<radialGradient id="ball" cx=".32" cy=".24" r=".78"><stop stop-color="#ffca83"/><stop offset=".5" stop-color="#fa802c"/><stop offset="1" stop-color="#b23c0d"/></radialGradient>
+<pattern id="waves" width="49" height="9" patternUnits="userSpaceOnUse"><path d="M8 3h20M37 7h10" stroke="#fff" stroke-width="1.5" opacity=".8"/></pattern></defs>
+<rect x="52" y="43" width="460" height="224" fill="url(#sky)" rx="7"/>
+<circle cx="446" cy="87" r="22" fill="#ffe5ad"/>
+<path fill="white" d="M78 90q4-9 16-8c8-17 37-19 44 0q13-2 19 8M315 143q5-10 18-8c6-13 28-16 36 0q11-1 18 8"/>
+<path fill="#cfe3f0" d="M52 203Q108 178 163 210T260 220Q285 220 348 182Q383 166 414 189Q451 203 512 164V267H52Z"/>
+<path fill="#afcfda" d="M52 224Q104 187 202 228T340 223Q394 198 417 213T512 185V267H52Z"/>
+<path fill="#82b8b6" d="M52 224Q115 219 168 245T265 256Q348 237 416 235T512 213V267H52Z"/>
+<path fill="#5a9998" d="M52 239Q106 234 169 267H52M380 267Q450 251 512 243V267"/>
+<path fill="#bce3f2" d="M52 267h460v10H52z"/><rect x="52" y="267" width="460" height="10" fill="url(#waves)"/>`;
+const playIcon='<svg width="13" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M2 0L14 7 2 14Z"/></svg> Play';
+const control=(name,label,min,max,step,v)=>`<div class="slide">${label}<input type="range" id="${name}" min="${min}" max="${max}" step="${step}" value="${v}"><output for="${name}" id="${name}Out" aria-live="off"></output></div>`;
+function toggle(a,b,current,aria){
+ return '<div role="group" class="switch" aria-label="'+aria+'">'+[a,b].map((s,i)=>`<button aria-pressed="${current===i}">${s}</button>`).join('')+'</div>';
+}
+function readings(...labels){
+ return '<div class="read">'+labels.map((l,i)=>`<div><span>${l}</span><b id="r${i}"></b></div>`).join('')+'</div>';
+}
+let animation=0;
+function pause(){
+ cancelAnimationFrame(animation);
+ animation=0;
+ if($('#play')) $('#play').innerHTML=playIcon;
+}
+function drawLab(index){
+ pause();
+ const part=tasks[index].part;
+ const controls=$('#controls');
+ const description=$('#description');
+ const results=(...values)=>values.forEach((v,i)=>$('#r'+i).textContent=v);
+ const title=t=>$('#caption').innerHTML=t;
+ function buttons(fn){
+  const options=controls.querySelectorAll('.switch button');
+  options.forEach((button,i)=>button.onclick=()=>{
+   options.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+   fn(i);
+  });
+ }
+ if(part===0){
+  title('Height above the lake');
+  const {X,Y,line,path,show}=graph(0,5,0,40,[0,1,2,3,4,5],[0,10,20,30,40],'Time (s)','Height (m)',shore);
+  controls.innerHTML=control('speed','<label for="speed">Launch speed</label>',0,20,1,15)+
+   control('time','<button id="play" class="play">'+playIcon+'</button>',0,4,.01,index===2?2:1)+readings('Height','Velocity','Acceleration');
+  const time=$('#time'),speed=$('#speed');
+  time.setAttribute('aria-label','Time in seconds');
+  description.textContent='The horizontal axis measures time. The ball stays above the same spot on the lake.';
+  function draw(){
+   const v=+speed.value, end=(v+Math.sqrt(v*v+400))/10;
+   time.max=Math.round(end*100)/100;
+   const t=+time.value>=+time.max?end:+time.value, f=x=>20+v*x-5*x*x;
+   const h=+time.value>=+time.max?0:f(t);
+   $('#speedOut').textContent=v+' m/s';
+   speed.setAttribute('aria-valuetext',v+' meters per second');
+   $('#timeOut').textContent=t.toFixed(2)+' s';
+   time.setAttribute('aria-valuetext',t.toFixed(2)+' seconds');
+   const data=[fmt(h)+' m',fmt(v-10*t)+' m/s','−10 m/s²'];
+   results(...data);
+   const ball=`<circle cx="${X(t)}" cy="${Y(h)}" r="9" fill="url(#ball)" stroke="white" stroke-width="2"/>`;
+   show(path(f,0,end)+line(t,0,t,h)+line(0,h,t,h)+ball,
+     'Height starts at 20 meters and reaches '+fmt(f(v/10))+' meters at '+fmt(v/10)+' seconds. At '+t.toFixed(2)+' seconds the height is '+data[0]+'.');
+  }
+  speed.oninput=()=>{pause();delete $('#play').dataset.paused;draw()};
+  time.oninput=()=>{pause();$('#play').dataset.paused='true';draw()};
+  $('#play').onclick=()=>{
+   if(animation){pause();return}
+   if(+time.value>=+time.max || !$('#play').dataset.paused)time.value=0;
+   $('#play').dataset.paused='true';
+   $('#play').textContent='Ⅱ Pause';
+   const start=performance.now()-time.value*1000;
+   function tick(now){
+    time.value=Math.max(0,(now-start)/1000);
+    draw();
+    if(+time.value>=+time.max){pause();return}
+    animation=requestAnimationFrame(tick);
+   }
+   animation=requestAnimationFrame(tick);
+  };
+  draw();
+ }else if(part===1){
+  title(math('xy′ + x² = 3x'));
+  let good=false;
+  const {path,line,dot,show}=graph(-.5,1.5,-2,7,[-.5,0,.5,1,1.5],[-2,0,2,4,6],'x','Value of each side');
+  controls.innerHTML=(index===6?toggle('y = x²','y = 3x − x²/2',0,'Proposed solution'):'')+
+    control('probe','<label for="probe">Test at x</label>',-.5,1.5,.05,index===3?1:0)+readings('Left side','Right side','Comparison');
+  const probe=$('#probe');
+  function draw(){
+   const x=+probe.value, left=x=>good?3*x:3*x*x, right=x=>3*x;
+   const same=Math.abs(left(x)-right(x))<1e-8;
+   $('#probeOut').textContent=fmt(x);
+   results(fmt(left(x)),fmt(right(x)),same?'Equal':'Unequal');
+   show(path(left)+path(right,-.5,1.5,'alt')+line(x,-2,x,7)+dot(x,left(x),'target',8)+dot(x,right(x),'point',5),
+    (good?'The two sides coincide.':'The parabola and line cross at x = 0 and 1.')+' At x = '+fmt(x)+' the sides are '+fmt(left(x))+' and '+fmt(right(x))+'.');
+   description.textContent='The solid blue curve shows the left side. The dashed green line shows 3x.'+(good?' They overlap for every x.':' Move x to compare the two values.');
+  }
+  buttons(i=>{good=Boolean(i);draw()});
+  probe.oninput=draw;
+  draw();
+ }else if(part===2){
+  title(math(index===9?'y′ = x²,   y(1) = 3':family));
+  const {path,line,dot,show}=graph(-2,2,-4,6,[-2,-1,0,1,2],[-4,-2,0,2,4,6],'x','y');
+  const compare=index===9;
+  let parabola=false;
+  controls.innerHTML=(compare?toggle('Cubic','Parabola',0,'Compare at the target'):control('constant','<label for="constant">Constant c</label>',-9,12,1,0))+
+    readings('y(1)','Slope at 1','Target');
+  function draw(){
+   const n=compare?8:+$('#constant').value;
+   if(!compare){
+    $('#constantOut').textContent=thirds(n);
+    $('#constant').setAttribute('aria-valuetext',thirds(n));
+   }
+   const f=x=>parabola?x*x+2:(x*x*x+n)/3;
+   const y=f(1),m=parabola?2:1;
+   const others=compare?path(x=>parabola?(x*x*x+8)/3:x*x+2,-2,2,'ghost'):
+    [-3,-2,-1,0,1,2,3,4].map(k=>path(x=>x*x*x/3+k,-2,2,'ghost')).join('');
+   results(parabola?'3':thirds(n+1),m,n===8?'Hit':'Miss');
+   show(others+path(f)+path(x=>y+m*(x-1),.35,1.65,'alt')+line(1,-4,1,3)+dot(1,3,'target',10)+dot(1,y),
+     (parabola?'Parabola':'Cubic')+' through (1, '+fmt(y)+') with slope '+m+'. The target is (1, 3).');
+   description.textContent='The open circle marks (1, 3). The dashed tangent shows the slope of the blue curve at x = 1.';
+  }
+  buttons(i=>{parabola=Boolean(i);draw()});
+  if(!compare)$('#constant').oninput=draw;
+  draw();
+ }else{
+  title(math(trial));
+  const {path,line,dot,show}=graph(-4,4,-6,8,[-4,-2,0,2,4],[-6,-4,-2,0,2,4,6,8],'x','y');
+  const f=x=>x*x/3+2/x;
+  let start=1;
+  controls.innerHTML=toggle('Start at x = 1','Start at x = −1',0,'Starting point')+
+    control('probe','<label for="probe">Test at x</label>',-4,4,.1,1)+readings('y(x)','2/x','Same branch?');
+  const probe=$('#probe');
+  function draw(){
+   const x=+probe.value;
+   $('#probeOut').textContent=fmt(x);
+   results(x?fmt(f(x)):'Undefined',x?fmt(2/x):'Undefined',x?(x*start>0?'Yes':'No'):'No point');
+   show(path(f,-4,-.05,start>0?'ghost':'')+path(f,.05,4,start<0?'ghost':'')+line(x,-6,x,8)+dot(start,f(start),'target',9)+(x&&f(x)>=-6&&f(x)<=8?dot(x,f(x)):''),
+    'Two separate branches split at x = 0. The selected starting point has x = '+fmt(start)+'. '+(x?'At x = '+fmt(x)+', y is approximately '+fmt(f(x))+'.':'At zero y is undefined.'));
+   description.textContent='The open circle marks the initial point. '+(!x?'At zero the term 2/x is undefined.':(f(x)>8||f(x)<-6?'The test point is beyond the vertical scale.':'Move x toward zero from each side. Values are rounded to three decimals.'));
+  }
+  buttons(i=>{start=i?-1:1;probe.value=start;draw()});
+  probe.oninput=draw;
+  draw();
+ }
+}
+// SCORM 1.2. Keep practice mode independent of a student's LMS attempt.
+const total=tasks.length;
+let pos=0, answers=[], api=null, live=false, finished=false, previousCredit=false;
+const complete=()=>answers.length===total;
+const yes=result=>String(result)==='true';
+function findAPI(){
+ function search(w){
+  for(let i=0;w&&i<12;i++){
+   try{
+    if(w.API && typeof w.API.LMSInitialize==='function')return w.API;
+    if(w===w.parent)break;
+    w=w.parent;
+   }catch{break}
+  }
+ }
+ const here=search(window);
+ if(here)return here;
+ try{return search(window.opener)||search(window.top.opener)}catch{return null}
+}
+function status(msg,ok=false){
+ $('#status').textContent=msg;
+ $('#status').classList.toggle('ok',ok);
+}
+function problem(msg,retry){
+ status('Save unavailable');
+ $('#notice').hidden=false;
+ $('#message').textContent=msg;
+ $('#retrySave').hidden=!retry;
+}
+function connect(){
+ api=findAPI();
+ if(!api){
+  if(location.hostname.endsWith('.github.io'))status('Practice · No grade');
+  else if(location.protocol!=='file:')problem('No LMS connection. This is practice only. For credit, launch the activity from Brightspace.',false);
+  return;
+ }
+ try{
+  if(!yes(api.LMSInitialize('')))throw Error('initialize');
+  live=true;
+  const get=k=>{
+   const value=api.LMSGetValue(k);
+   if(String(api.LMSGetLastError())!=='0')throw Error(k);
+   return value;
+  };
+  const mode=get('cmi.core.lesson_mode'), credit=get('cmi.core.credit');
+  const last=get('cmi.core.lesson_status');
+  previousCredit=['passed','completed'].includes(last);
+  const raw=get('cmi.suspend_data');
+  if(raw){
+   const data=JSON.parse(raw);
+   if(data.v!==1||!Array.isArray(data.a)||data.a.length>total||
+    !data.a.every((a,i)=>typeof a==='string'&&a.length<=32&&valid(tasks[i],a))||
+    !Number.isInteger(data.p)||data.p<0||data.p>data.a.length)throw Error('invalid state');
+   answers=data.a;
+   pos=data.p;
+  }
+  if(mode==='browse'||mode==='review'||credit==='no-credit'){
+   status('Review · No new grade');
+   return;
+  }
+  writable=true;
+  save();
+ }catch{
+  problem('Brightspace could not start or restore this attempt. Reopen it from the course before working for credit.',false);
+ }
+}
+let writable=false;
+function save(){
+ if(!live||!writable||finished)return;
+ const credited=complete()||previousCredit;
+ try{
+  const fields={
+   'cmi.suspend_data':JSON.stringify({v:1,p:pos,a:answers}),
+   'cmi.core.lesson_location':String(pos+1),
+   'cmi.core.exit':credited?'':'suspend'
+  };
+  if(complete()){
+   fields['cmi.core.score.min']='0';
+   fields['cmi.core.score.max']='100';
+   fields['cmi.core.score.raw']='100';
+   fields['cmi.core.lesson_status']='completed';
+  }else if(!previousCredit)fields['cmi.core.lesson_status']='incomplete';
+  for(const [key,value] of Object.entries(fields)){
+   if(!yes(api.LMSSetValue(key,value)))throw Error(key);
+  }
+  if(!yes(api.LMSCommit('')))throw Error('commit');
+  $('#notice').hidden=true;
+  status(credited?'Completion saved':'Progress saved',true);
+ }catch{
+  problem('Brightspace did not confirm the save. Keep this page open and retry. If the problem continues, contact your instructor.',true);
+ }
+}
+
+addEventListener('pagehide',()=>{
+ if(!live||finished)return;
+ save();
+ finished=true;
+ try{api.LMSFinish('')}catch{}
+});
+addEventListener('pageshow',e=>{if(e.persisted && finished)location.reload()});
+// Answer checks and navigation. A submitted response earns participation even on a retry.
+function numeric(value){
+ const s=value.trim().replaceAll('−','-');
+ if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:\s*\/\s*[+-]?(?:\d+\.?\d*|\.\d+))?$/.test(s))return NaN;
+ const [a,b=1]=s.split('/').map(Number);
+ return a/b;
+}
+function valid(t,value){
+ return t.options?t.options.some((_,i)=>value===String(i)):Number.isFinite(numeric(value));
+}
+const firstOf=p=>tasks.findIndex(t=>t.part===p);
+function visit(i){
+ if(i<0||i>answers.length)return;
+ pos=i;
+ save();
+ render(true);
+}
+function progress(){
+ $('#credit').textContent=answers.length+' of '+total+' checked · '+(complete()?'All checks attempted.':writable?'Attempt every check for full credit. Unlimited retries.':'Practice only. Unlimited retries.');
+}
+function render(move=false){
+ pause();
+ const recap=pos===total;
+ const current=tasks[pos];
+ const responded=pos<answers.length;
+ const nav=$('.steps');
+ nav.replaceChildren();
+ sections.forEach((name,p)=>{
+  const start=firstOf(p),end=firstOf(p+1);
+  const done=answers.length>=(end<0?total:end);
+  const b=document.createElement('button');
+  b.disabled=start>answers.length;
+  b.innerHTML='<span class="num">'+(done?'✓':p+1)+'</span><span>'+name+'</span>';
+  b.setAttribute('aria-label',name+(done?', complete':''));
+  if(done)b.className='done';
+  if(current?.part===p)b.setAttribute('aria-current','step');
+  b.onclick=()=>visit(start);
+  nav.append(b);
+ });
+ $('.lab').hidden=recap;
+ $('.recap').hidden=!recap;
+ $('#back').style.visibility=pos?'visible':'hidden';
+ progress();
+ if(recap){
+  $('.recap').innerHTML='<div class="kicker">13 of 13 checked</div><h2 tabindex="-1">Activity complete</h2>'+
+   '<p id="receipt"></p><p><strong>Check the equation.</strong> Differentiate and substitute. The two sides need to agree throughout an open interval. One mismatch rules out any interval containing that point.</p>'+
+   '<p><strong>Check the starting information.</strong> Substitute the initial values. For free fall, both the height and the velocity mattered.</p>'+
+   '<p><strong>Check the interval.</strong> Start at the initial point and see how far the formula works in both directions. A term like 2/x can separate two branches.</p>'+
+   '<div class="actions"><button class="primary" id="review">Review responses</button></div>';
+  receipt();
+  $('#review').onclick=()=>visit(0);
+  if(move)focusAt($('.recap h2'));
+  return;
+ }
+ const t=current;
+ $('#count').textContent='Check '+(pos+1)+' of '+total;
+ $('#heading').textContent=t.title;
+ $('#intro').innerHTML=t.intro;
+ $('#question').innerHTML=t.ask;
+ $('#error').textContent='';
+ $('form').hidden=responded;
+ $('#answer').hidden=!responded;
+ $('#choices').innerHTML=t.options?t.options.map((s,i)=>
+  `<label class="option"><input type="radio" name="choice" value="${i}"><span>${s}</span></label>`).join(''):
+  `<div class="entry"><label class="m" for="number">${t.label} =</label><input type="text" id="number" name="choice" maxlength="32" autocomplete="off" aria-describedby="format"> ${t.unit}</div><div id="format" class="hint">Enter a number or a fraction. Round decimals to at least two places if needed.</div>`;
+ drawLab(pos);
+ if(responded)feedback();
+ if(move)focusAt(writable&&!$('#notice').hidden?$('#retrySave'):$('#heading'));
+}
+function receipt(){
+ if($('#receipt'))$('#receipt').textContent=!writable?'This session does not submit a new grade.':!$('#notice').hidden?'The LMS has not confirmed your completion. Retry the save above.':'Brightspace accepted your completion and a score of 100%. You can close the activity.';
+}
+function focusAt(element){
+ element.focus({preventScroll:true});
+ if(element===$('#heading')){
+  const top=$('.lab').getBoundingClientRect().top;
+  window.scrollBy(0,top-12);
+ }else element.scrollIntoView({block:'nearest'});
+}
+// Show the comparison described in the explanation, including on review.
+function illustrate(){
+ const set=(id,value)=>{
+  const input=$(id);
+  input.value=value;
+  input.dispatchEvent(new Event('input'));
+ };
+ switch(pos){
+  case 2: set('#speed',10);set('#time',2);break;
+  case 4: case 5: set('#probe',.5);break;
+  case 6: $('.switch button:last-child').click();set('#probe',.5);break;
+  case 8: set('#constant',8);break;
+  case 9: case 12: $('.switch button:last-child').click();break;
+  case 11: $('.switch button:first-child').click();break;
+ }
+}
+function feedback(){
+ illustrate();
+ const t=tasks[pos],value=answers[pos];
+ const right=t.options?Number(value)===t.key:Math.abs(numeric(value)-t.number)<.00501;
+ const given=$('#given');
+ given.innerHTML='<strong>'+t.ask+'</strong><br>Your answer was ';
+ if(t.options)given.insertAdjacentHTML('beforeend',t.options[+value]);
+ else given.append(value+' '+t.unit);
+ const box=$('#feedback');
+ box.className='feedback'+(right?'':' revise');
+ box.innerHTML='<strong>'+(right?'Correct':'Let’s check that answer')+'</strong>'+t.why;
+ $('#next').textContent=pos===total-1?'See summary →':tasks[pos+1].part===t.part?'Continue →':'Next part →';
+ $('#retry').textContent=right?'Try again':'Retry';
+ $('form').hidden=true;
+ $('#answer').hidden=false;
+ progress();
+}
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const t=tasks[pos],value=String(new FormData(e.target).get('choice')??'').trim();
+ if(!valid(t,value)){
+  $('#error').textContent=t.options?'Choose an answer first.':'Enter a number or a fraction with a nonzero denominator.';
+  $('#choices input').focus();
+  return;
+ }
+ pause();
+ answers[pos]=value;
+ save();
+ feedback();
+ const next=tasks[pos+1];
+ if(!next||next.part!==t.part){
+  const b=$('.steps').children[t.part];
+  b.className='done';
+  b.firstChild.textContent='✓';
+  b.setAttribute('aria-label',sections[t.part]+', complete');
+  if(next)b.nextSibling.disabled=false;
+ }
+ if(writable&&!$('#notice').hidden)$('#retrySave').focus();
+ else focusAt($('#feedback'));
+};
+$('#reset').onclick=()=>drawLab(pos);
+$('#retry').onclick=()=>{
+ drawLab(pos);
+ $('#answer').hidden=true;
+ $('form').hidden=false;
+ $('form').reset();
+ $('#choices input').focus();
+};
+$('#next').onclick=()=>visit(pos+1);
+$('#back').onclick=()=>visit(pos-1);
+$('#retrySave').onclick=()=>{save();receipt()};
+connect();
+render();
+</script>
+</body>
+</html>

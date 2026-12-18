@@ -3,7 +3,13 @@
 Hands-on activities for Differential Equations. Everything runs in your browser. Nothing to
 install, no account, no Python knowledge needed.
 
-## Open it
+## Online practice
+
+[1.2 What counts as a solution?](https://maleygoes.github.io/diffyqinteractives/html/1.2/) · About 20 minutes
+
+Explore free fall, check a proposed solution, and see how an initial condition selects a curve and an interval. This link is for practice. For completion credit, open the activity in Brightspace.
+
+## Open the notebooks
 
 **https://maleygoes.github.io/diffyqinteractives**
 

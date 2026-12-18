@@ -44,6 +44,8 @@ jobs:
             echo "<li><a href=\"$name/\">$name</a></li>" >> dist/marimo/index.html
           done
           echo '</ul>' >> dist/marimo/index.html
+      - name: Publish standalone HTML activities
+        run: cp -R html dist/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
